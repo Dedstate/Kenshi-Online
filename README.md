@@ -45,7 +45,6 @@ Implemented or actively developed components:
 * Shared protocol/message/common libraries.
 * Unit test coverage for core protocol and utility behavior.
 * Integration test coverage for handshake, entity spawn, position sync, chat, disconnect, time sync, inventory, trade, squad, faction, building, server query, and full-session paths.
-* Validation artifact collection workflow for local test/runtime evidence.
 
 Areas that still require live testing or follow-up:
 
@@ -60,7 +59,7 @@ Areas that still require live testing or follow-up:
 
 ## Documentation
 
-* [Validation artifact collection](docs/VALIDATION-ARTIFACTS.md)
+* [Installer validation](docs/INSTALLER-VALIDATION.md)
 * [Authority implementation notes](docs/AUTHORITY-IMPLEMENTATION-COMPLETE.md)
 * [Recent multiplayer fixes](docs/MULTIPLAYER-FIXES-2026-06-04.md)
 * Build instructions are included below.
@@ -103,7 +102,7 @@ KenshiMP.IntegrationTest  Integration test target
 KenshiMP.LiveTest         Runtime-oriented test target
 ```
 
-Third-party dependencies are managed as git submodules under `lib/`.
+Third-party dependencies are managed through Git submodules; initialize them before building.
 
 
 ## Building from source
@@ -196,19 +195,9 @@ Client 1 received building placement confirmation
 
 These failures remain limitations of the documented baseline. Re-run both suites to establish the behavior of the current checkout.
 
-### Validation artifacts
+### Validation evidence
 
-If available in your branch, use:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\collect-validation-artifacts.ps1 `
-  -BuildDir .\build\bin\Release
-```
-
-The collector packages test output, selected logs/configuration, binary hashes, Git state, and metadata into `validation-artifacts/`.
-
-A created artifact ZIP is evidence of the run. It is not automatically proof that every test passed.
-
+Record the exact build and test output, relevant logs, and Git revision when sharing results. A collected artifact is evidence of a run, not proof that every test passed.
 
 ## Runtime testing
 
@@ -265,7 +254,6 @@ For LAN or remote testing, make sure the UDP port is reachable and record the ex
 ### Recently improved
 
 * Windows Release build and unit-test validation have been exercised locally.
-* Validation artifact collection was added to make local test/runtime evidence easier to share.
 * Several installer, networking, crash-safety, and spawn hardening changes have been integrated, but runtime validation remains required.
 
 See the docs and recent PR notes for exact validation status before relying on a feature.
