@@ -1,17 +1,14 @@
 # Kenshi Online
 
-**Experimental multiplayer mod infrastructure for Kenshi**
+Experimental multiplayer infrastructure for Kenshi, built with C++17, ENet, and CMake for Windows x64.
 
-[![Status](https://img.shields.io/badge/status-experimental-orange)]()
-[![Version](https://img.shields.io/badge/version-0.1.0--alpha-blue)]()
-[![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)]()
-[![License](https://img.shields.io/badge/license-MIT-green)]()
+This repository is a development fork of [The404Studios/Kenshi-Online](https://github.com/The404Studios/Kenshi-Online). Changes in this fork focus on reproducible builds, automated validation, and reliability fixes. See the [contribution history](https://github.com/The404Studios/Kenshi-Online/compare/main...Dedstate:Kenshi-Online:main).
 
-> **Alpha status:** This project is in active development. Local builds and tests are available, but runtime behavior inside Kenshi still requires manual validation. See [Known Issues](#known-issues).
 
----
+**Status: 0.1.0-alpha.** Local builds and tests are available, but multiplayer behavior inside the game still requires validation. This is not a ready-to-play release.
 
-## Quick Start
+
+## Quick start
 
 ```powershell
 # 1. Clone with submodules
@@ -29,7 +26,7 @@ cmake --build .\build --config Release --parallel
 .\build\bin\Release\KenshiMP.IntegrationTest.exe
 ```
 
-Expected current baseline:
+Documented July 2026 test baseline:
 
 ```text
 UnitTest: 95 passed, 0 failed
@@ -38,20 +35,18 @@ IntegrationTest: currently has 2 known failing assertions
 
 Do not treat the project as fully runtime-validated until it has been tested inside a real Kenshi installation.
 
----
 
-## Current State
+## Implementation and limitations
 
-Confirmed or actively implemented areas:
+Implemented or actively developed components:
 
 * Dedicated server and ENet-based client/server protocol.
 * Client-side core DLL and injector tooling.
 * Shared protocol/message/common libraries.
 * Unit test coverage for core protocol and utility behavior.
 * Integration test coverage for handshake, entity spawn, position sync, chat, disconnect, time sync, inventory, trade, squad, faction, building, server query, and full-session paths.
-* Validation artifact collection workflow for local test/runtime evidence.
 
-Areas that still need runtime validation or follow-up work:
+Areas that still require live testing or follow-up:
 
 * Real Kenshi runtime validation on the target game version.
 * Connect/disconnect/reconnect behavior under the actual game process.
@@ -61,18 +56,16 @@ Areas that still need runtime validation or follow-up work:
 * Hook behavior inside Kenshi, including crash containment and pointer safety.
 * Installer/uninstaller behavior against disposable or backed-up Kenshi installs.
 
----
 
 ## Documentation
 
-* [Validation artifact collection](docs/VALIDATION-ARTIFACTS.md)
+* [Installer validation](docs/INSTALLER-VALIDATION.md)
 * [Authority implementation notes](docs/AUTHORITY-IMPLEMENTATION-COMPLETE.md)
 * [Recent multiplayer fixes](docs/MULTIPLAYER-FIXES-2026-06-04.md)
 * Build instructions are included below.
 
 Some older documentation may describe intended architecture or historical plans rather than fully validated runtime behavior. Prefer recent validation logs, test results, and PR notes when deciding what is currently confirmed.
 
----
 
 ## Architecture
 
@@ -109,11 +102,10 @@ KenshiMP.IntegrationTest  Integration test target
 KenshiMP.LiveTest         Runtime-oriented test target
 ```
 
-Third-party dependencies are managed as git submodules under `lib/`.
+Third-party dependencies are managed through Git submodules; initialize them before building.
 
----
 
-## Building from Source
+## Building from source
 
 ### Prerequisites
 
@@ -167,7 +159,6 @@ For final runtime checks, prefer a full Release build instead of a single-target
 cmake --build .\build --config Release --parallel
 ```
 
----
 
 ## Validation
 
@@ -177,7 +168,7 @@ cmake --build .\build --config Release --parallel
 .\build\bin\Release\KenshiMP.UnitTest.exe
 ```
 
-Current expected result:
+Documented July 2026 result:
 
 ```text
 95 passed, 0 failed
@@ -189,7 +180,7 @@ Current expected result:
 .\build\bin\Release\KenshiMP.IntegrationTest.exe
 ```
 
-Current known state:
+Documented July 2026 result:
 
 ```text
 64 passed, 2 failed
@@ -202,24 +193,13 @@ Client 1 received EntityDespawn for Bob's entity
 Client 1 received building placement confirmation
 ```
 
-These are known behavior/test mismatches in the current baseline and should be handled in a follow-up fix. They should not be hidden or presented as a green integration result.
+These failures remain limitations of the documented baseline. Re-run both suites to establish the behavior of the current checkout.
 
-### Validation artifacts
+### Validation evidence
 
-If available in your branch, use:
+Record the exact build and test output, relevant logs, and Git revision when sharing results. A collected artifact is evidence of a run, not proof that every test passed.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\collect-validation-artifacts.ps1 `
-  -BuildDir .\build\bin\Release
-```
-
-The collector packages test output, selected logs/configuration, binary hashes, Git state, and metadata into `validation-artifacts/`.
-
-A created artifact ZIP is evidence of the run. It is not automatically proof that every test passed.
-
----
-
-## Runtime Use
+## Runtime testing
 
 This project is not currently presented as a ready-to-use end-user multiplayer release.
 
@@ -236,7 +216,6 @@ For local runtime testing:
 
 Avoid testing installer or plugin changes directly against your primary Kenshi installation unless you have backups and understand the modified files.
 
----
 
 ## Server
 
@@ -260,9 +239,8 @@ Run from the Release output directory:
 
 For LAN or remote testing, make sure the UDP port is reachable and record the exact test environment in your validation notes.
 
----
 
-## Known Issues
+## Known issues
 
 ### Current
 
@@ -276,12 +254,10 @@ For LAN or remote testing, make sure the UDP port is reachable and record the ex
 ### Recently improved
 
 * Windows Release build and unit-test validation have been exercised locally.
-* Validation artifact collection was added to make local test/runtime evidence easier to share.
 * Several installer, networking, crash-safety, and spawn hardening changes have been integrated, but runtime validation remains required.
 
 See the docs and recent PR notes for exact validation status before relying on a feature.
 
----
 
 ## Contributing
 
@@ -320,11 +296,8 @@ Areas needing help:
 * Installer safety and reproducible validation.
 * Documentation cleanup.
 
----
 
-## Project Stats
-
-Approximate project shape:
+## Technical stack
 
 * Projects: Core, Server, Common, Scanner, Injector, MasterServer, TestClient, UnitTest, IntegrationTest, LiveTest.
 * Language: C++17.
@@ -333,23 +306,11 @@ Approximate project shape:
 * Networking: ENet.
 * Hooking/runtime support: MinHook and project-specific scanner/core code.
 
-These numbers may change frequently while the project is under active development.
 
----
 
 ## License
 
 MIT License. See [LICENSE](LICENSE).
 
----
 
-## Contact
-
-* GitHub: [Dedstate/Kenshi-Online](https://github.com/Dedstate/Kenshi-Online)
-* Issues: [Report bugs](https://github.com/Dedstate/Kenshi-Online/issues)
-
----
-
-**Last Updated:** 2026-07-15
-**Version:** 0.1.0-alpha
-**Status:** Experimental; buildable locally, unit-test green, integration baseline temporarily has two known failures.
+This is an unofficial community project, not affiliated with Lo-Fi Games.
